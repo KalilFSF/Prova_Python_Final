@@ -81,7 +81,7 @@ st.title("Painel Prova - Numero de Veiculos")
 
 with st.sidebar:
     st.header("Navegação")
-    pagina = st.radio("Escolha uma seção", ["Tabela e filtros", "Questões 1 a 9"])
+    pagina = st.radio("Escolha uma seção", ["Tabela e filtros", "Questões 1 a 3"])
     bairros = st.multiselect(
         "Bairros exibidos", options=["Taquaril", "Santa Ines"],
         default=["Taquaril", "Santa Ines"]
@@ -107,7 +107,7 @@ if pagina == "Tabela e filtros":
     c3.metric("Média geral do IQVU", f'{df_visual["IQVU"].mean():.3f}' if not df_visual.empty else "—")
     st.info("O filtro remove os registros da NOVA SERIE e o bairro Centro, conforme o enunciado.")
 else:
-    st.header("Resolução — 9 gráficos do guia")
+    st.header("Resolução — 3 gráficos do guia")
     st.markdown("Os gráficos abaixo usam **Plotly Express** e `st.plotly_chart()`, conforme solicitado.")
 
     # QUESTÃO 1 — Linha individual: Taquaril.
@@ -135,27 +135,8 @@ else:
         st.plotly_chart(fig, use_container_width=True)
     else:
         st.info("Selecione Santa Inês e pelo menos um ano na barra lateral.")
-
-    # QUESTÃO 3 — Barras agrupadas.
-    st.subheader("3. Gráfico de Barras Agrupadas")
-    if not df_visual.empty:
-        fig = px.bar(df_visual, x="ANO", y="IQVU", color="NOMEUP", barmode="group",
-                     title="Comparativo Anual de IQVU (Barras Agrupadas)",
-                     color_discrete_map=CORES_BAIRROS, template="plotly_dark")
-        fig.update_xaxes(type="category")
-        st.plotly_chart(fig, use_container_width=True)
-
-    # QUESTÃO 4 — Barras empilhadas por dimensão em 2016.
-    st.subheader("4. Gráfico de Barras Empilhadas — Dimensões em 2016")
-    dados_empilhado_visual = dados_empilhado[dados_empilhado["Bairro"].isin(bairros)]
-    fig = px.bar(dados_empilhado_visual, x="Bairro", y="Valor", color="Dimensao",
-                 barmode="stack",
-                 title="Composição do IQVU por Dimensão — Ano 2016",
-                 template="plotly_dark")
-    st.plotly_chart(fig, use_container_width=True)
-
-    # QUESTÃO 5 — Pizza com percentual, nome e valor.
-    st.subheader("5. Gráfico de Pizza")
+    # QUESTÃO 3 — Pizza com percentual, nome e valor.
+    st.subheader("3. Gráfico de Pizza")
     dados_pizza_visual = dados_pizza[dados_pizza["Bairro"].isin(bairros)]
     fig = px.pie(dados_pizza_visual, names="Bairro", values="IQVU",
                  title="Proporção do IQVU entre os Bairros (2016)",
@@ -163,43 +144,5 @@ else:
                  template="plotly_dark")
     fig.update_traces(textinfo="percent+label+value")
     st.plotly_chart(fig, use_container_width=True)
-
-    # QUESTÃO 6 — Radar: usa px.line_polar, sem graph_objects.
-    st.subheader("6. Gráfico de Radar (Polar)")
-    dados_radar_visual = dados_radar[dados_radar["Bairro"].isin(bairros)]
-    fig = px.line_polar(dados_radar_visual, r="Nota", theta="Dimensao",
-                        color="Bairro", line_close=True,
-                        title="Perfil Multidimensional — 2016",
-                        color_discrete_map=CORES_BAIRROS, template="plotly_dark")
-    fig.update_traces(fill="toself")
-    fig.update_layout(polar=dict(radialaxis=dict(visible=True, range=[0, 1])))
-    st.plotly_chart(fig, use_container_width=True)
-
-    # QUESTÃO 7 — Área.
-    st.subheader("7. Gráfico de Área")
-    if not df_visual.empty:
-        fig = px.area(df_visual, x="ANO", y="IQVU", color="NOMEUP",
-                      title="Evolução em Área do IQVU (1994 a 2016)",
-                      color_discrete_map=CORES_BAIRROS, template="plotly_dark")
-        fig.update_xaxes(type="category")
-        st.plotly_chart(fig, use_container_width=True)
-
-    # QUESTÃO 8 — Dispersão com tamanho da bolha = IQVU.
-    st.subheader("8. Gráfico de Dispersão (Bolhas)")
-    if not df_visual_completo.empty:
-        fig = px.scatter(df_visual_completo, x="Educacao", y="Saude",
-                         color="NOMEUP", size="IQVU", hover_data=["ANO"],
-                         title="Dispersão: Educação vs Saúde (Tamanho = IQVU)",
-                         color_discrete_map=CORES_BAIRROS, template="plotly_dark")
-        st.plotly_chart(fig, use_container_width=True)
-
-    # QUESTÃO 9 — Boxplot com todos os pontos.
-    st.subheader("9. Gráfico Boxplot")
-    if not df_visual.empty:
-        fig = px.box(df_visual, x="NOMEUP", y="IQVU", color="NOMEUP",
-                     points="all", title="Distribuição Estatística do IQVU",
-                     color_discrete_map=CORES_BAIRROS, template="plotly_dark")
-        st.plotly_chart(fig, use_container_width=True)
-
 st.markdown("---")
 st.caption("Fonte indicada no modelo.py: dados abertos da Prefeitura de Belo Horizonte — https://dados.pbh.gov.br/")
